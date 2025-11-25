@@ -1,0 +1,305 @@
+FORM SECTION
+<form
+  style="background: #f9f9f9; padding: 20px; border-radius: 8px; margin-bottom: 20px; box-shadow: 0 2px 5px rgba(0,0,0,0.1);"
+>
+  <div style="display: flex; align-items: center; flex-wrap: wrap; gap: 30px;">
+    <!-- TERM & SCHOOL YEAR -->
+    <div style="display: flex; align-items: center;">
+      <label style="width: 160px; font-weight: 600; color: #0D47A1;"
+        >Term & School Year:</label
+      >
+      <mat-form-field appearance="outline" style="width: 250px;">
+        <mat-label>Select Term & School Year</mat-label>
+        <mat-select
+          [(ngModel)]="activeTerm"
+          name="activeTerm"
+          (selectionChange)="selectTermYear()"
+        >
+          <mat-option *ngFor="let item of combinedOptions" [value]="item.value">
+            {{ item.label }}
+          </mat-option>
+        </mat-select>
+      </mat-form-field>
+    </div>
+
+    <!-- DATE PICKER BUTTON -->
+    <div style="display: flex; align-items: center;">
+      <label style="width: 120px; font-weight: 600; color: #0D47A1;"
+        >Exam Dates:</label
+      >
+      <button
+        mat-raised-button
+        color="primary"
+        (click)="openExamDateDialog()"
+        [disabled]="!activeTerm"
+      >
+        <mat-icon>calendar_today</mat-icon>
+        Select Exam Dates
+      </button>
+    </div>
+
+    <!-- SHOW SELECTED DATES -->
+    <div
+      *ngIf="selectedDates.length > 0"
+      style="display: flex; align-items: center; gap: 10px;"
+    >
+      <mat-chip-list>
+        <mat-chip
+          *ngFor="let d of selectedDates"
+          [removable]="true"
+          (removed)="removeDate(d)"
+        >
+          {{ d | date: 'mediumDate' }}
+          <mat-icon matChipRemove>cancel</mat-icon>
+        </mat-chip>
+      </mat-chip-list>
+    </div>
+  </div>
+
+  <!-- ACTION BUTTONS ROW -->
+  <div style="display: flex; justify-content: center; align-items: center; gap: 15px; margin-top: 20px; flex-wrap: wrap;">
+    <!-- NEXT BUTTON -->
+    <button
+      mat-raised-button
+      color="accent"
+      (click)="goNext()"
+      [disabled]="!activeTerm || selectedDates.length === 0"
+    >
+      <mat-icon>arrow_forward</mat-icon>
+      Next
+    </button>
+
+    <!-- SAVE TO LOCAL STORAGE -->
+    <button
+      mat-raised-button
+      color="primary"
+      (click)="saveToLocalStorage()"
+      [disabled]="!activeTerm || selectedDates.length === 0"
+    >
+      <mat-icon>cloud_download</mat-icon>
+      Save Locally
+    </button>
+
+    <!-- LOAD FROM LOCAL STORAGE -->
+    <button
+      mat-raised-button
+      color="primary"
+      (click)="loadFromLocalStorage()"
+      [disabled]="!hasSavedData()"
+    >
+      <mat-icon>cloud_upload</mat-icon>
+      Load Saved
+    </button>
+
+    <!-- CLEAR SAVED DATA -->
+    <button
+      mat-raised-button
+      color="warn"
+      (click)="clearSavedData()"
+      [disabled]="!hasSavedData()"
+    >
+      <mat-icon>delete_sweep</mat-icon>
+      Clear Saved
+    </button>
+  </div>
+
+  <!-- SAVED DATA INDICATOR -->
+  <div *ngIf="hasSavedData()" style="text-align: center; margin-top: 10px;">
+    <mat-chip-list>
+      <mat-chip color="accent" selected>
+        <mat-icon>info</mat-icon>
+        Saved schedule available
+      </mat-chip>
+    </mat-chip-list>
+  </div>
+</form>
+
+<!-- TABLE SECTION -->
+<div
+  class="p-4"
+  *ngIf="showTable"
+  style="background:#fff; border-radius:8px; box-shadow:0 3px 6px rgba(0,0,0,0.1);"
+>
+  <!-- HEADER WITH ACTIONS -->
+  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; flex-wrap: wrap; gap: 15px;">
+    <h2 style="color:#0D47A1; font-weight:600; margin: 0;">
+      Student Mapping
+    </h2>
+    
+    <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+      <!-- SAVE SCHEDULE BUTTON -->
+      <button
+        mat-raised-button
+        color="primary"
+        (click)="saveSchedule()"
+      >
+        <mat-icon>save</mat-icon>
+        Save Schedule
+      </button>
+
+      <!-- PRINT BUTTON -->
+      <button
+        mat-raised-button
+        color="accent"
+        (click)="printSchedule()"
+      >
+        <mat-icon>print</mat-icon>
+        Print
+      </button>
+    </div>
+  </div>
+
+  <!-- PROGRESS SUMMARY -->
+  <div style="background: #E3F2FD; padding: 15px; border-radius: 6px; margin-bottom: 20px;">
+    <div style="display: flex; justify-content: space-around; flex-wrap: wrap; gap: 15px;">
+      <div style="text-align: center;">
+        <div style="font-size: 24px; font-weight: bold; color: #1976D2;">
+          {{ programs.length }}
+        </div>
+        <div style="color: #666; font-size: 14px;">Total Programs</div>
+      </div>
+      <div style="text-align: center;">
+        <div style="font-size: 24px; font-weight: bold; color: #1976D2;">
+          {{ selectedDates.length }}
+        </div>
+        <div style="color: #666; font-size: 14px;">Exam Days</div>
+      </div>
+      <div style="text-align: center;">
+        <div style="font-size: 24px; font-weight: bold; color: #4CAF50;">
+          {{ getCompletedProgramsCount() }}
+        </div>
+        <div style="color: #666; font-size: 14px;">Completed</div>
+      </div>
+      <div style="text-align: center;">
+        <div style="font-size: 24px; font-weight: bold; color: #F44336;">
+          {{ getIncompleteProgramsCount() }}
+        </div>
+        <div style="color: #666; font-size: 14px;">Pending</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB GROUP FOR DAYS -->
+  <mat-tab-group>
+    <mat-tab
+      *ngFor="let day of selectedDates; let i = index; trackBy: trackByDate"
+      [label]="'Day ' + (i + 1) + ' - ' + (day | date: 'MMM d')"
+    >
+      <div style="margin-top: 20px; overflow-x: auto;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+          <h3 style="color:#1565C0; margin: 0;">
+            Schedule for {{ day | date: 'fullDate' }}
+          </h3>
+          
+          <!-- DAY SUMMARY -->
+          <div style="background: #FFF3E0; padding: 8px 15px; border-radius: 4px;">
+            <strong>Day Summary:</strong>
+            <span style="margin-left: 10px; color: #E65100;">
+              {{ getScheduledSlotsForDay(day) }} slots filled
+            </span>
+          </div>
+        </div>
+
+        <table
+          border="1"
+          cellspacing="0"
+          cellpadding="8"
+          style="width:100%; border-collapse: collapse; text-align: left;"
+        >
+          <thead style="background-color: #1565C0; color: white;">
+            <tr>
+              <th style="min-width: 180px;">Program (Year)</th>
+              <th *ngFor="let slot of daysWithTimeSlots[day]; trackBy: trackBySlot" style="min-width: 200px;">
+                {{ slot }}
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let prog of programs; trackBy: trackByProgram">
+              <td style="background-color: #f5f5f5;">
+                <b>{{ prog.program }}</b> - Year {{ prog.year }}<br />
+                <small
+                  [style.color]="
+                    getRemainingSubjectsConsideringAllDays(prog) === 0
+                      ? 'green'
+                      : 'red'
+                  "
+                  style="font-weight: 600;"
+                >
+                  Remaining:
+                  {{ getRemainingSubjectsConsideringAllDays(prog) }} /
+                  {{ prog.subjects.length }}
+                </small>
+              </td>
+
+              <td *ngFor="let slot of daysWithTimeSlots[day]; trackBy: trackBySlot">
+                <select
+                  [(ngModel)]="prog.schedule[day + '_' + slot]"
+                  [name]="'schedule_' + prog.program + '_' + prog.year + '_' + day + '_' + slot"
+                  (focus)="capturePrev(prog, day + '_' + slot)"
+                  (change)="onSubjectSelect(prog, slot, day)"
+                  style="width: 100%; padding: 5px; border: 1px solid #ccc; border-radius: 4px;"
+                  [style.background-color]="prog.schedule[day + '_' + slot] ? '#e8f5e9' : 'white'"
+                >
+                  <option value=""></option>
+                  <option
+                    *ngFor="let subj of getAvailableSubjects(prog, day + '_' + slot)"
+                    [value]="subj.subjectId"
+                  >
+                    {{ subj.subjectId }} - {{ subj.subjectTitle }}
+                    <span *ngIf="subj.units">({{ subj.units }} units)</span>
+                  </option>
+                </select>
+                
+                <!-- DISPLAY SELECTED SUBJECT UNITS -->
+                <div *ngIf="prog.schedule[day + '_' + slot]" style="font-size: 11px; color: #666; margin-top: 4px;">
+                  <ng-container *ngFor="let subj of prog.subjects">
+                    <span *ngIf="subj.subjectId === prog.schedule[day + '_' + slot]">
+                      {{ subj.units }} units
+                    </span>
+                  </ng-container>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </mat-tab>
+  </mat-tab-group>
+
+  <!-- BOTTOM ACTION BUTTONS -->
+  <div style="text-align:center; margin-top: 30px; display: flex; justify-content: center; gap: 15px; flex-wrap: wrap;">
+    <button
+      mat-raised-button
+      color="primary"
+      (click)="saveSchedule()"
+      style="padding: 10px 25px;"
+    >
+      <mat-icon>save</mat-icon>
+      Save Final Schedule
+    </button>
+
+    <button
+      mat-raised-button
+      color="accent"
+      (click)="printSchedule()"
+      style="padding: 10px 25px;"
+    >
+      <mat-icon>print</mat-icon>
+      Print Schedule
+    </button>
+  </div>
+</div>
+
+<!-- NO DATA MESSAGE -->
+<div
+  *ngIf="!showTable && activeTerm"
+  style="text-align: center; padding: 40px; background: #f5f5f5; border-radius: 8px; margin-top: 20px;"
+>
+  <mat-icon style="font-size: 64px; height: 64px; width: 64px; color: #999;">
+    event_note
+  </mat-icon>
+  <h3 style="color: #666; margin-top: 20px;">
+    Select exam dates and click "Next" to start scheduling
+  </h3>
+</div>

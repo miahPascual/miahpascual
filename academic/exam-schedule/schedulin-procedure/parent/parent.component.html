@@ -1,0 +1,48 @@
+<mat-horizontal-stepper linear #stepper>
+  
+  <!-- STEP 1: Term & Date (Example) -->
+  <mat-step [stepControl]="step1Form">
+    <form [formGroup]="step1Form">
+      <ng-template matStepLabel>Step 1: Select Term & Date</ng-template>
+
+      <!-- Embed your ExamScheduleManagerComponent -->
+      <app-exam-schedule-manager></app-exam-schedule-manager>
+
+      <div>
+        <button mat-button matStepperNext>Next</button>
+      </div>
+    </form>
+  </mat-step>
+
+  <!-- STEP 2: Review -->
+  <mat-step [stepControl]="step2Form">
+    <form [formGroup]="step2Form">
+    <ng-template matStepLabel>Step 2: Student Mapping</ng-template>
+   <app-exam-schedule-uploader></app-exam-schedule-uploader>
+    <button mat-button matStepperPrevious>Back</button>
+    <button mat-button (click)="stepper.reset()">Reset</button>
+    </form>
+  </mat-step>
+
+    <mat-step>
+    <ng-template matStepLabel>Step 3: Room Mapping</ng-template>
+    <p>Review your selections here.</p>
+    <button mat-button matStepperPrevious>Back</button>
+    <button mat-button (click)="stepper.reset()">Reset</button>
+  </mat-step>
+
+    <mat-step>
+    <ng-template matStepLabel>Step 4: Generated Schedule</ng-template>
+    <p>Review your selections here.</p>
+    <button mat-button matStepperPrevious>Back</button>
+    <button mat-button (click)="stepper.reset()">Reset</button>
+  </mat-step>
+    <mat-step>
+    <ng-template matStepLabel>Step 5: Review & Check Schedule</ng-template>
+    <p>Review your selections here.</p>
+    <button mat-button matStepperPrevious>Back</button>
+    <button mat-button (click)="stepper.reset()">Reset</button>
+  </mat-step>
+   
+
+</mat-horizontal-stepper>

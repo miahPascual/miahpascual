@@ -1,0 +1,121 @@
+  <!-- <h4>Provinces</h4>
+  <mat-form-field>
+    <mat-label>Province</mat-label>
+    <mat-select [(ngModel)]="selectedProvince" name="province"
+    (selectionChange)="getTownCities(selectedProvince)" >
+    <mat-option *ngFor="let p of provinces" [value]="p.province">
+        {{p.province}}
+      </mat-option>
+    </mat-select>
+  </mat-form-field>
+  <p>
+    {{ selectedValue }}
+  </p>
+
+
+  <div *ngIf="townsCities != undefined">
+  <h4>Towns / Cities</h4>
+  <mat-form-field>
+    <mat-label>Town / City</mat-label>
+    <mat-select [(ngModel)]="selectedTownCity" name="townOrCity"
+    (selectionChange)="getBaranguys(selectedProvince, selectedTownCity)" >
+      <mat-option *ngFor="let t of townsCities" [value]="t.townOrCity">
+        {{ t.townOrCity }}
+      </mat-option>
+    </mat-select>
+  </mat-form-field>
+
+  <p>You selected town/city: {{ selectedTownCity }}</p>
+</div>
+
+
+<div *ngIf="baranguys != undefined">
+  <h4>Baranguys</h4>
+  <mat-form-field>
+    <mat-label>Baranguys</mat-label>
+    <mat-select [(ngModel)]="selectedBaranguy" name="barangay"
+    (selectionChange)="updateAddress()" >
+      <mat-option *ngFor="let b of baranguys" [value]="b.barangay">
+        {{ b.barangay }}
+      </mat-option>
+    </mat-select>
+  </mat-form-field>
+  <p>You selected baranguys: {{ selectedBaranguy }}</p>
+</div> 
+
+<div *ngIf="fullAddress">
+    <h4>Full Address:</h4>
+  <p>{{ fullAddress}}</p>
+</div>  -->
+
+<mat-card class="example-card" id="example-card-x" style="padding: 0">
+  <mat-card-header>
+    <mat-card-title><b>Generated Schedule</b></mat-card-title>
+  </mat-card-header>
+
+  <mat-card-content class="colo">
+    <div style="max-height: calc(100vh - 310px); overflow-y: scroll;">
+
+      <!-- Table when datadisplay is undefined -->
+      <table class="apptable" *ngIf="datadisplay==undefined">
+        <tr>
+          <th style="width: 50px">Term and Year</th>
+          <th style="width: 100px">Exam Period</th>
+          <th>Descriptive Title</th>
+          <th style="width: 100px">Date</th>
+          <th style="width: 100px">Day</th>
+          <th style="width: 100px">Time</th>
+          <th style="width: 60px">Room</th>
+        </tr>
+        <tr *ngFor="let a of firstdata">
+          <td>{{a.codeNo}}</td>
+          <td>{{a.subjectID}}</td>
+          <td>{{a.title}}</td>
+          <td>{{a.examDate.substring(0, 10)}}</td>
+          <td>{{a.day}}</td>
+          <td>{{a.examTime}}</td>
+          <td>{{a.roomNumber}}</td>
+        </tr>
+        <tr>
+          <td colspan="7">
+            <mat-spinner style="margin-left: auto; margin-right: auto;" *ngIf="firstdata===undefined"></mat-spinner>
+            <div *ngIf="firstdata!=undefined">
+              <p *ngIf="firstdata.length===0" style="text-align: center;">
+                <i>- No Data -</i>
+              </p>
+            </div>
+          </td>
+        </tr>
+      </table>
+
+      <!-- Table when datadisplay is defined -->
+      <table class="apptable" *ngIf="datadisplay!=undefined">
+        <tr>
+          <th style="width: 50px">Code</th>
+          <th style="width: 100px">Subject ID</th>
+          <th>Descriptive Title</th>
+          <th style="width: 100px">Date</th>
+          <th style="width: 100px">Time</th>
+          <th style="width: 60px">Room</th>
+        </tr>
+        <tr *ngFor="let row of datadisplay">
+          <td *ngFor="let val of row; let i = index">
+            <span>{{val}}</span>
+          </td>
+        </tr>
+        <tr>
+          <td colspan="7">
+            <mat-spinner style="margin-left: auto; margin-right: auto;" *ngIf="datadisplay===undefined"></mat-spinner>
+            <div *ngIf="datadisplay!=undefined">
+              <p *ngIf="datadisplay.length===0" style="text-align: center;">
+                <i>- Error reading uploaded file. -</i>
+              </p>
+            </div>
+          </td>
+        </tr>
+      </table>
+
+    </div>
+  </mat-card-content>
+</mat-card>
+
